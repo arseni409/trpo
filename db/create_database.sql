@@ -1,0 +1,1 @@
+CREATE DATABASE clothing_shop ENCODING 'UTF8' TEMPLATE template0;

@@ -1,0 +1,1811 @@
+openapi: 3.0.3
+info:
+  title: Интернет-магазин одежды
+  version: 1.0.0
+  description: ЛР4. JSON, UTF-8. Для входа выполните POST /api/v1/auth/login и укажите data.id в Authorize.
+    Гостевые методы вызывайте без X-User-Id. Учебный режим без почтовых кодов. Лимит магазина — 60 запросов в
+    минуту с IP.
+paths:
+  /api/v1/auth/register:
+    post:
+      tags:
+        - auth
+      summary: Зарегистрировать покупателя и создать корзину
+      description: "Доступ — GUEST. Без X-User-Id. Content-Type: application/json."
+      security: []
+      responses:
+        "201":
+          description: Зарегистрировать покупателя и создать корзину
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Registered"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrAlreadyAuthenticated"
+        "409":
+          $ref: "#/components/responses/EmailAlreadyExists"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Registration"
+  /api/v1/auth/confirm-email:
+    post:
+      tags:
+        - auth
+      summary: Подтвердить адрес по email в учебном режиме
+      description: "Доступ — GUEST. Без X-User-Id. Content-Type: application/json."
+      security: []
+      responses:
+        "200":
+          description: Подтвердить адрес по email в учебном режиме
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Confirmed"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrAlreadyAuthenticated"
+        "404":
+          $ref: "#/components/responses/AccountNotFound"
+        "409":
+          $ref: "#/components/responses/EmailAlreadyConfirmed"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Email"
+  /api/v1/auth/login:
+    post:
+      tags:
+        - auth
+      summary: Войти и получить id для X-User-Id
+      description: "Доступ — GUEST. Без X-User-Id. Content-Type: application/json."
+      security: []
+      responses:
+        "200":
+          description: Войти и получить id для X-User-Id
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Identity"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedOrInvalidCredentials"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrEmailNotConfirmedOrAlreadyAuthenticated"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Login"
+  /api/v1/auth/password-reset:
+    post:
+      tags:
+        - auth
+      summary: Заменить пароль по email и завершить вход (учебный режим)
+      description: "Доступ — GUEST. Без X-User-Id. Content-Type: application/json."
+      security: []
+      responses:
+        "200":
+          description: Заменить пароль по email и завершить вход (учебный режим)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Changed"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrEmailNotConfirmedOrAlreadyAuthenticated"
+        "404":
+          $ref: "#/components/responses/AccountNotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reset"
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - auth
+      summary: Завершить текущий вход
+      description: Доступ — USER, OPERATOR, ADMIN. Обязателен X-User-Id (UUID). Без тела запроса.
+      security:
+        - UserId: []
+      responses:
+        "200":
+          description: Завершить текущий вход
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Logout"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlocked"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/account:
+    get:
+      tags:
+        - account
+      summary: Посмотреть свой профиль
+      description: Доступ — USER, OPERATOR, ADMIN. Обязателен X-User-Id (UUID). Без тела запроса.
+      security:
+        - UserId: []
+      responses:
+        "200":
+          description: Посмотреть свой профиль
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Profile"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlocked"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/products:
+    get:
+      tags:
+        - products
+      summary: Найти товары или открыть карточку по id. Архив видит только ADMIN
+      description: Доступ — ALL. X-User-Id необязателен. Без тела запроса.
+      security:
+        - {}
+        - UserId: []
+      parameters:
+        - name: id
+          in: query
+          required: false
+          description: Числовой идентификатор записи
+          schema:
+            type: integer
+            minimum: 0
+            exclusiveMinimum: true
+            maximum: 2147483647
+            description: Числовой идентификатор записи
+        - name: search
+          in: query
+          required: false
+          description: Часть названия без учёта регистра
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+            pattern: ^[^\0]+$
+            description: Часть названия без учёта регистра
+        - name: category
+          in: query
+          required: false
+          description: Название категории
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+            pattern: ^[^\0]+$
+            description: Название категории
+      responses:
+        "200":
+          description: Найти товары или открыть карточку по id. Архив видит только ADMIN
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Catalog"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlocked"
+        "404":
+          $ref: "#/components/responses/ProductNotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags:
+        - products
+      summary: Добавить товар и его размеры
+      description: "Доступ — ADMIN. Обязателен X-User-Id (UUID). Content-Type: application/json."
+      security:
+        - UserId: []
+      responses:
+        "201":
+          description: Добавить товар и его размеры
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Product"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrForbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewProduct"
+  /api/v1/products/{id}:
+    patch:
+      tags:
+        - products
+      summary: Изменить товар, остатки или признак архива
+      description: "Доступ — ADMIN. Обязателен X-User-Id (UUID). Content-Type: application/json."
+      security:
+        - UserId: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Числовой идентификатор записи
+          schema:
+            type: integer
+            minimum: 0
+            exclusiveMinimum: true
+            maximum: 2147483647
+            description: Числовой идентификатор записи
+      responses:
+        "200":
+          description: Изменить товар, остатки или признак архива
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Product"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrForbidden"
+        "404":
+          $ref: "#/components/responses/ProductNotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductPatch"
+  /api/v1/cart:
+    get:
+      tags:
+        - cart
+      summary: Получить свою корзину и сумму по текущим ценам
+      description: Доступ — USER. Обязателен X-User-Id (UUID). Без тела запроса.
+      security:
+        - UserId: []
+      responses:
+        "200":
+          description: Получить свою корзину и сумму по текущим ценам
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Cart"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrForbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    patch:
+      tags:
+        - cart
+      summary: Установить количество товара или удалить позицию
+      description: "Доступ — USER. Обязателен X-User-Id (UUID). Content-Type: application/json."
+      security:
+        - UserId: []
+      responses:
+        "200":
+          description: Установить количество товара или удалить позицию
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Cart"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrForbidden"
+        "404":
+          $ref: "#/components/responses/ProductNotFoundOrSizeNotFound"
+        "409":
+          $ref: "#/components/responses/StockConflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartPatch"
+  /api/v1/orders:
+    post:
+      tags:
+        - orders
+      summary: Оформить заказ из корзины и списать остатки
+      description: Доступ — USER. Обязателен X-User-Id (UUID). Без тела запроса.
+      security:
+        - UserId: []
+      responses:
+        "201":
+          description: Оформить заказ из корзины и списать остатки
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Order"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrForbidden"
+        "409":
+          $ref: "#/components/responses/CartEmptyOrStockConflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    get:
+      tags:
+        - orders
+      summary: Просмотреть свои заказы (для сотрудников — все)
+      description: Доступ — USER, OPERATOR, ADMIN. Обязателен X-User-Id (UUID). Без тела запроса.
+      security:
+        - UserId: []
+      responses:
+        "200":
+          description: Просмотреть свои заказы (для сотрудников — все)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Orders"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlocked"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/orders/{id}:
+    patch:
+      tags:
+        - orders
+      summary: Перевести заказ по цепочке NEW → PROCESSING → COMPLETED
+      description: "Доступ — OPERATOR. Обязателен X-User-Id (UUID). Content-Type: application/json."
+      security:
+        - UserId: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Числовой идентификатор записи
+          schema:
+            type: integer
+            minimum: 0
+            exclusiveMinimum: true
+            maximum: 2147483647
+            description: Числовой идентификатор записи
+      responses:
+        "200":
+          description: Перевести заказ по цепочке NEW → PROCESSING → COMPLETED
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Order"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrForbidden"
+        "404":
+          $ref: "#/components/responses/OrderNotFound"
+        "409":
+          $ref: "#/components/responses/InvalidStatusTransition"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderPatch"
+  /api/v1/operators:
+    get:
+      tags:
+        - operators
+      summary: Получить список операторов
+      description: Доступ — ADMIN. Обязателен X-User-Id (UUID). Без тела запроса.
+      security:
+        - UserId: []
+      responses:
+        "200":
+          description: Получить список операторов
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Operators"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrForbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags:
+        - operators
+      summary: Создать оператора с подтверждённым email
+      description: "Доступ — ADMIN. Обязателен X-User-Id (UUID). Content-Type: application/json."
+      security:
+        - UserId: []
+      responses:
+        "201":
+          description: Создать оператора с подтверждённым email
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrForbidden"
+        "409":
+          $ref: "#/components/responses/EmailAlreadyExists"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Operator"
+  /api/v1/users/{id}:
+    patch:
+      tags:
+        - users
+      summary: OPERATOR меняет имя и телефон покупателя, ADMIN управляет операторами
+      description: "Доступ — OPERATOR, ADMIN. Обязателен X-User-Id (UUID). Content-Type: application/json."
+      security:
+        - UserId: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID учётной записи
+          schema:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+            description: UUID учётной записи
+      responses:
+        "200":
+          description: OPERATOR меняет имя и телефон покупателя, ADMIN управляет операторами
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    description: Результат операции
+                    allOf:
+                      - $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountBlockedOrForbidden"
+        "404":
+          $ref: "#/components/responses/AccountNotFound"
+        "409":
+          $ref: "#/components/responses/EmailAlreadyExists"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountPatch"
+  /sort:
+    post:
+      tags:
+        - ЛР3
+      summary: Сортировать массив целых чисел по возрастанию
+      description: "Content-Type: application/json. Пустой массив допустим. Авторизация не требуется."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - numbers
+              properties:
+                numbers:
+                  type: array
+                  description: Входной массив целых чисел
+                  maxItems: 10000
+                  items:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  example:
+                    - 5
+                    - 1
+                    - 3
+      responses:
+        "200":
+          description: Массив отсортирован
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - numbers
+                properties:
+                  numbers:
+                    type: array
+                    description: Массив по возрастанию
+                    maxItems: 10000
+                    items:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                    example:
+                      - 1
+                      - 3
+                      - 5
+        "400":
+          description: Неверный формат массива или JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Причина отказа
+        "413":
+          description: Больше 10 000 элементов или 100 КБ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Причина отказа
+components:
+  securitySchemes:
+    UserId:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: UUID вошедшей учётной записи, полученный при входе
+  schemas:
+    Registration:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Пароль из 8–128 символов, включая букву и цифру
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Имя и фамилия
+      required:
+        - email
+        - password
+        - fullName
+      additionalProperties: false
+      example:
+        email: new@shop.example
+        password: User12345!
+        fullName: Павел Новиков
+    Registered:
+      type: object
+      properties:
+        accountId:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description: UUID учётной записи
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+      required:
+        - accountId
+        - email
+      additionalProperties: false
+    Email:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+      required:
+        - email
+      additionalProperties: false
+      example:
+        email: new@shop.example
+    Confirmed:
+      type: object
+      properties:
+        emailConfirmed:
+          type: boolean
+          description: Подтверждён ли адрес
+      required:
+        - emailConfirmed
+      additionalProperties: false
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Пароль для входа
+      required:
+        - email
+        - password
+      additionalProperties: false
+      example:
+        email: buyer@shop.example
+        password: User12345!
+    Identity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description: UUID учётной записи
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Имя и фамилия
+        role:
+          type: string
+          enum:
+            - USER
+            - OPERATOR
+            - ADMIN
+          description: Роль, назначенная сервером
+      required:
+        - id
+        - email
+        - fullName
+        - role
+      additionalProperties: false
+    Reset:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Пароль из 8–128 символов, включая букву и цифру
+      required:
+        - email
+        - newPassword
+      additionalProperties: false
+      example:
+        email: new@shop.example
+        newPassword: User98765!
+    Changed:
+      type: object
+      properties:
+        passwordChanged:
+          type: boolean
+          description: Успешная смена пароля
+      required:
+        - passwordChanged
+      additionalProperties: false
+    Logout:
+      type: object
+      properties:
+        loggedOut:
+          type: boolean
+          description: Вход завершён
+      required:
+        - loggedOut
+      additionalProperties: false
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description: UUID учётной записи
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Имя и фамилия
+        role:
+          type: string
+          enum:
+            - USER
+            - OPERATOR
+            - ADMIN
+          description: Роль, назначенная сервером
+        phone:
+          nullable: true
+          description: Контактный телефон или null для удаления
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[^\0]+$
+        emailConfirmed:
+          type: boolean
+          description: Подтверждён ли адрес
+      required:
+        - id
+        - email
+        - fullName
+        - role
+        - phone
+        - emailConfirmed
+      additionalProperties: false
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 2147483647
+          description: Числовой идентификатор записи
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Название товара
+        category:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Название категории
+        priceMinor:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Цена единицы в копейках BYN
+        isArchived:
+          type: boolean
+          description: Скрыт из каталога и недоступен для покупки
+        sizes:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                minimum: 0
+                exclusiveMinimum: true
+                maximum: 2147483647
+                description: Числовой идентификатор записи
+              size:
+                type: string
+                minLength: 1
+                maxLength: 20
+                pattern: ^[^\0]+$
+                description: Обозначение размера
+              stock:
+                type: integer
+                minimum: 0
+                maximum: 2147483647
+                description: Доступное количество, шт.
+            required:
+              - id
+              - size
+              - stock
+            additionalProperties: false
+          description: Размеры и остатки товара
+      required:
+        - id
+        - name
+        - category
+        - priceMinor
+        - isArchived
+        - sizes
+      additionalProperties: false
+    Catalog:
+      anyOf:
+        - $ref: "#/components/schemas/Product"
+        - type: array
+          items:
+            $ref: "#/components/schemas/Product"
+      description: Карточка при id, иначе массив товаров
+    NewProduct:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Название товара
+        category:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Название категории
+        priceMinor:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Цена единицы в копейках BYN
+        sizes:
+          minItems: 1
+          type: array
+          items:
+            type: object
+            properties:
+              size:
+                type: string
+                minLength: 1
+                maxLength: 20
+                pattern: ^[^\0]+$
+                description: Обозначение размера
+              stock:
+                type: integer
+                minimum: 0
+                maximum: 2147483647
+                description: Доступное количество, шт.
+            required:
+              - size
+              - stock
+            additionalProperties: false
+          description: Уникальные размеры и остатки. При изменении остальные размеры сохраняются
+      required:
+        - name
+        - category
+        - priceMinor
+        - sizes
+      additionalProperties: false
+      example:
+        name: Куртка
+        category: Верхняя одежда
+        priceMinor: 12000
+        sizes:
+          - size: S
+            stock: 1
+    ProductPatch:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Название товара
+        category:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Название категории
+        priceMinor:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Цена единицы в копейках BYN
+        sizes:
+          minItems: 1
+          type: array
+          items:
+            type: object
+            properties:
+              size:
+                type: string
+                minLength: 1
+                maxLength: 20
+                pattern: ^[^\0]+$
+                description: Обозначение размера
+              stock:
+                type: integer
+                minimum: 0
+                maximum: 2147483647
+                description: Доступное количество, шт.
+            required:
+              - size
+              - stock
+            additionalProperties: false
+          description: Уникальные размеры и остатки. При изменении остальные размеры сохраняются
+        isArchived:
+          type: boolean
+          description: Скрыт из каталога и недоступен для покупки
+      additionalProperties: false
+      description: Передайте хотя бы одно из полей
+      minProperties: 1
+      example:
+        priceMinor: 5290
+        sizes:
+          - size: M
+            stock: 8
+    CartPatch:
+      type: object
+      properties:
+        productId:
+          type: integer
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 2147483647
+          description: Идентификатор товара
+        size:
+          type: string
+          minLength: 1
+          maxLength: 20
+          pattern: ^[^\0]+$
+          description: Обозначение размера
+        quantity:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Новое количество, 0 удаляет позицию
+      required:
+        - productId
+        - size
+        - quantity
+      additionalProperties: false
+      example:
+        productId: 1
+        size: M
+        quantity: 2
+    Cart:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 2147483647
+          description: Числовой идентификатор записи
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId:
+                type: integer
+                minimum: 0
+                exclusiveMinimum: true
+                maximum: 2147483647
+                description: Идентификатор товара
+              productSizeId:
+                type: integer
+                minimum: 0
+                exclusiveMinimum: true
+                maximum: 2147483647
+                description: ID размера товара
+              name:
+                type: string
+                minLength: 1
+                maxLength: 200
+                pattern: ^[^\0]+$
+                description: Название товара
+              size:
+                type: string
+                minLength: 1
+                maxLength: 20
+                pattern: ^[^\0]+$
+                description: Обозначение размера
+              quantity:
+                type: integer
+                minimum: 0
+                exclusiveMinimum: true
+                maximum: 2147483647
+                description: Количество единиц в корзине
+              priceMinor:
+                type: integer
+                minimum: 0
+                maximum: 2147483647
+                description: Цена единицы в копейках BYN
+            required:
+              - productId
+              - productSizeId
+              - name
+              - size
+              - quantity
+              - priceMinor
+            additionalProperties: false
+          description: Позиции корзины
+        totalMinor:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Сумма всех позиций в копейках BYN
+      required:
+        - id
+        - items
+        - totalMinor
+      additionalProperties: false
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 2147483647
+          description: Числовой идентификатор записи
+        accountId:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description: UUID учётной записи
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          description: Время оформления в UTC
+        status:
+          type: string
+          enum:
+            - NEW
+            - PROCESSING
+            - COMPLETED
+          description: Новый, в обработке или выполнен
+        totalMinor:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Сумма всех позиций в копейках BYN
+      required:
+        - id
+        - accountId
+        - createdAt
+        - status
+        - totalMinor
+      additionalProperties: false
+    Orders:
+      type: array
+      items:
+        $ref: "#/components/schemas/Order"
+      description: Заказы по убыванию номера
+    OrderPatch:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - NEW
+            - PROCESSING
+            - COMPLETED
+          description: Новый, в обработке или выполнен
+      required:
+        - status
+      additionalProperties: false
+      example:
+        status: PROCESSING
+    Operators:
+      type: array
+      items:
+        $ref: "#/components/schemas/Account"
+      description: Учётные записи операторов
+    Operator:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Пароль из 8–128 символов, включая букву и цифру
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Имя и фамилия
+        phone:
+          nullable: true
+          description: Контактный телефон или null для удаления
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[^\0]+$
+      required:
+        - email
+        - password
+        - fullName
+      additionalProperties: false
+      example:
+        email: staff@shop.example
+        password: Operator123!
+        fullName: Анна Орлова
+    AccountPatch:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Имя и фамилия
+        phone:
+          nullable: true
+          description: Контактный телефон или null для удаления
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[^\0]+$
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Пароль из 8–128 символов, включая букву и цифру
+        isBlocked:
+          type: boolean
+          description: Заблокирован ли доступ
+      additionalProperties: false
+      description: Передайте хотя бы одно из полей
+      minProperties: 1
+      example:
+        fullName: Иван Петров
+        phone: "+375291234567"
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+          description: UUID учётной записи
+        email:
+          type: string
+          maxLength: 320
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+          description: Адрес электронной почты, приводится к нижнему регистру
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[^\0]+$
+          description: Имя и фамилия
+        role:
+          type: string
+          enum:
+            - USER
+            - OPERATOR
+            - ADMIN
+          description: Роль, назначенная сервером
+        phone:
+          nullable: true
+          description: Контактный телефон или null для удаления
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[^\0]+$
+        emailConfirmed:
+          type: boolean
+          description: Подтверждён ли адрес
+        isBlocked:
+          type: boolean
+          description: Заблокирован ли доступ
+      required:
+        - id
+        - email
+        - fullName
+        - role
+        - phone
+        - emailConfirmed
+        - isBlocked
+      additionalProperties: false
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: Машинный код ошибки
+            message:
+              type: string
+              description: Причина отказа
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                    description: Путь к полю
+                  message:
+                    type: string
+                    description: Описание нарушения
+                required:
+                  - field
+                  - message
+                additionalProperties: false
+              description: Ошибки полей или пустой массив
+          required:
+            - code
+            - message
+            - details
+          additionalProperties: false
+          description: Сведения об ошибке
+      required:
+        - error
+      additionalProperties: false
+  responses:
+    ValidationError:
+      description: VALIDATION_ERROR — Проверьте поля и формат JSON
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            VALIDATION_ERROR:
+              value:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Проверьте поля и формат JSON
+                  details: []
+    Unauthorized:
+      description: UNAUTHORIZED — Требуется активный вход и корректный X-User-Id
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            UNAUTHORIZED:
+              value:
+                error:
+                  code: UNAUTHORIZED
+                  message: Требуется активный вход и корректный X-User-Id
+                  details: []
+    AccountBlockedOrAlreadyAuthenticated:
+      description: ACCOUNT_BLOCKED — Учётная запись заблокирована. ALREADY_AUTHENTICATED — Сначала выйдите из
+        учётной записи
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            ACCOUNT_BLOCKED:
+              value:
+                error:
+                  code: ACCOUNT_BLOCKED
+                  message: Учётная запись заблокирована
+                  details: []
+            ALREADY_AUTHENTICATED:
+              value:
+                error:
+                  code: ALREADY_AUTHENTICATED
+                  message: Сначала выйдите из учётной записи
+                  details: []
+    EmailAlreadyExists:
+      description: EMAIL_ALREADY_EXISTS — Этот email уже используется
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            EMAIL_ALREADY_EXISTS:
+              value:
+                error:
+                  code: EMAIL_ALREADY_EXISTS
+                  message: Этот email уже используется
+                  details: []
+    PayloadTooLarge:
+      description: PAYLOAD_TOO_LARGE — Размер запроса превышает 100 КБ
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            PAYLOAD_TOO_LARGE:
+              value:
+                error:
+                  code: PAYLOAD_TOO_LARGE
+                  message: Размер запроса превышает 100 КБ
+                  details: []
+    TooManyRequests:
+      description: TOO_MANY_REQUESTS — Превышен лимит запросов
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            TOO_MANY_REQUESTS:
+              value:
+                error:
+                  code: TOO_MANY_REQUESTS
+                  message: Превышен лимит запросов
+                  details: []
+      headers:
+        Retry-After:
+          description: Через сколько секунд повторить запрос
+          schema:
+            type: integer
+    InternalError:
+      description: INTERNAL_ERROR — Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            INTERNAL_ERROR:
+              value:
+                error:
+                  code: INTERNAL_ERROR
+                  message: Внутренняя ошибка сервера
+                  details: []
+    AccountNotFound:
+      description: ACCOUNT_NOT_FOUND — Учётная запись не найдена
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            ACCOUNT_NOT_FOUND:
+              value:
+                error:
+                  code: ACCOUNT_NOT_FOUND
+                  message: Учётная запись не найдена
+                  details: []
+    EmailAlreadyConfirmed:
+      description: EMAIL_ALREADY_CONFIRMED — Email уже подтверждён
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            EMAIL_ALREADY_CONFIRMED:
+              value:
+                error:
+                  code: EMAIL_ALREADY_CONFIRMED
+                  message: Email уже подтверждён
+                  details: []
+    UnauthorizedOrInvalidCredentials:
+      description: UNAUTHORIZED — Требуется активный вход и корректный X-User-Id. INVALID_CREDENTIALS — Неверный
+        email или пароль
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            UNAUTHORIZED:
+              value:
+                error:
+                  code: UNAUTHORIZED
+                  message: Требуется активный вход и корректный X-User-Id
+                  details: []
+            INVALID_CREDENTIALS:
+              value:
+                error:
+                  code: INVALID_CREDENTIALS
+                  message: Неверный email или пароль
+                  details: []
+    AccountBlockedOrEmailNotConfirmedOrAlreadyAuthenticated:
+      description: ACCOUNT_BLOCKED — Учётная запись заблокирована. EMAIL_NOT_CONFIRMED — Подтвердите email.
+        ALREADY_AUTHENTICATED — Сначала выйдите из учётной записи
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            ACCOUNT_BLOCKED:
+              value:
+                error:
+                  code: ACCOUNT_BLOCKED
+                  message: Учётная запись заблокирована
+                  details: []
+            EMAIL_NOT_CONFIRMED:
+              value:
+                error:
+                  code: EMAIL_NOT_CONFIRMED
+                  message: Подтвердите email
+                  details: []
+            ALREADY_AUTHENTICATED:
+              value:
+                error:
+                  code: ALREADY_AUTHENTICATED
+                  message: Сначала выйдите из учётной записи
+                  details: []
+    AccountBlocked:
+      description: ACCOUNT_BLOCKED — Учётная запись заблокирована
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            ACCOUNT_BLOCKED:
+              value:
+                error:
+                  code: ACCOUNT_BLOCKED
+                  message: Учётная запись заблокирована
+                  details: []
+    ProductNotFound:
+      description: PRODUCT_NOT_FOUND — Товар не найден
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            PRODUCT_NOT_FOUND:
+              value:
+                error:
+                  code: PRODUCT_NOT_FOUND
+                  message: Товар не найден
+                  details: []
+    AccountBlockedOrForbidden:
+      description: ACCOUNT_BLOCKED — Учётная запись заблокирована. FORBIDDEN — Недостаточно прав для этого действия
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            ACCOUNT_BLOCKED:
+              value:
+                error:
+                  code: ACCOUNT_BLOCKED
+                  message: Учётная запись заблокирована
+                  details: []
+            FORBIDDEN:
+              value:
+                error:
+                  code: FORBIDDEN
+                  message: Недостаточно прав для этого действия
+                  details: []
+    ProductNotFoundOrSizeNotFound:
+      description: PRODUCT_NOT_FOUND — Товар не найден. SIZE_NOT_FOUND — Размер не найден
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            PRODUCT_NOT_FOUND:
+              value:
+                error:
+                  code: PRODUCT_NOT_FOUND
+                  message: Товар не найден
+                  details: []
+            SIZE_NOT_FOUND:
+              value:
+                error:
+                  code: SIZE_NOT_FOUND
+                  message: Размер не найден
+                  details: []
+    StockConflict:
+      description: STOCK_CONFLICT — Товар в архиве или остатка недостаточно
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            STOCK_CONFLICT:
+              value:
+                error:
+                  code: STOCK_CONFLICT
+                  message: Товар в архиве или остатка недостаточно
+                  details: []
+    CartEmptyOrStockConflict:
+      description: CART_EMPTY — Корзина пуста. STOCK_CONFLICT — Товар в архиве или остатка недостаточно
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            CART_EMPTY:
+              value:
+                error:
+                  code: CART_EMPTY
+                  message: Корзина пуста
+                  details: []
+            STOCK_CONFLICT:
+              value:
+                error:
+                  code: STOCK_CONFLICT
+                  message: Товар в архиве или остатка недостаточно
+                  details: []
+    OrderNotFound:
+      description: ORDER_NOT_FOUND — Заказ не найден
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            ORDER_NOT_FOUND:
+              value:
+                error:
+                  code: ORDER_NOT_FOUND
+                  message: Заказ не найден
+                  details: []
+    InvalidStatusTransition:
+      description: INVALID_STATUS_TRANSITION — Недопустимый переход статуса
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            INVALID_STATUS_TRANSITION:
+              value:
+                error:
+                  code: INVALID_STATUS_TRANSITION
+                  message: Недопустимый переход статуса
+                  details: []
