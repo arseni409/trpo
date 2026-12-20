@@ -1,0 +1,30 @@
+name: trpo-lab5
+services:
+  db:
+    image: trpo-shop-db:1.0
+    build: ./db
+    environment:
+      POSTGRES_DB: clothing_shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: local_shop_demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shop -d clothing_shop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: trpo-shop:1.0
+    build: .
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      DATABASE_URL: postgresql://shop:local_shop_demo@db:5432/clothing_shop
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
