@@ -45,3 +45,7 @@ npm start
 ### Документация
 
 `npm start` обновляет `openapi.yaml` перед запуском сервера. Для генерации без подключения к базе выполните `npm run openapi`.
+
+## Лабораторная работа 5
+
+[Swagger UI на Render](https://trpo-shop.onrender.com/api-docs/)
