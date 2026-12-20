@@ -49,3 +49,15 @@ npm start
 ## Лабораторная работа 5
 
 [Swagger UI на Render](https://trpo-shop.onrender.com/api-docs/)
+
+### Локальный запуск через Docker Compose
+
+Запустите Docker Desktop и выполните в корне проекта
+
+```sh
+docker compose up --build -d
+```
+
+После запуска сервера и PostgreSQL откройте [Swagger UI](http://127.0.0.1:3001/api-docs/). Данные для входа указаны в разделе ЛР4.
+
+Чтобы остановить контейнеры, выполните `docker compose down`. Данные PostgreSQL сохранятся в томе `pgdata`.
